@@ -1,0 +1,13 @@
+const fs=require('node:fs'),vm=require('node:vm'),a=require('node:assert/strict'),D=require('./dist/engine');
+const js=fs.readFileSync('dist/desk.js','utf8');
+const cue={id:'U1',at:1.5};
+const vA={id:'S2',name:'A.mp4',type:'video'},vB={id:'S3',name:'B.mp4',type:'video'},c={id:'S1',type:'captions',name:'A.vtt',link:'S2',units:[cue]};
+const sources=[c,vA,vB], saved=JSON.parse(JSON.stringify(D.cite(c,cue,sources)));
+c.link='S3';const clips={S2:{duration:4,readyState:2,currentTime:0},S3:{duration:4,readyState:2,currentTime:0}};
+let screen='S1',notice='';const opened=new Map([['S3',true]]);
+const fake=vm.createContext({D,sourceID:'S1',source:id=>sources.find(s=>s.id===id),getUnit:()=>cue,select:s=>{screen=s.id;fake.sourceID=s.id},mediaURLs:opened,linkedMedia:s=>D.linkedVideo(s,sources),noteRef:()=>'',msg:s=>{notice=s},$:id=>id==='media'?{querySelector:()=>clips[screen==='S1'?'S3':screen]}:{scrollIntoView(){}},saved,reference:null});
+vm.runInContext(js.slice(js.indexOf('function loadRef('),js.indexOf('function renderUnits(')),fake);
+vm.runInContext('loadRef(saved)',fake);a.match(notice,/A\.mp4/);a.equal(clips.S3.currentTime,0);
+opened.set('S2',true);
+vm.runInContext('loadRef(saved)',fake);a.equal(screen,'S2');a.equal(clips.S2.currentTime,1.5);a.equal(clips.S3.currentTime,0);
+console.log('Citation click never seeks replacement B; it seeks original A when attached, or names A when absent.');
